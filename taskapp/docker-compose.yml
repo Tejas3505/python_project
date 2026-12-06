@@ -1,14 +1,38 @@
-services: 
-  db: 
+services:
+  db:
     image: postgres:16
-    environment: 
-      POSTGRES_USER: taskuser 
-      POSTGRES_PASSWORD: taskpass 
-      POSTGRES_DB: taskdb 
-    ports: 
-      - "5432:5432" 
+    environment:
+      POSTGRES_USER: taskuser
+      POSTGRES_PASSWORD: taskpass
+      POSTGRES_DB: taskdb
+    ports:
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      
-volumes: 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskuser -d taskdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      # Host is "db", the service name above, not localhost
+      DATABASE_URL: postgresql://taskuser:taskpass@db:5432/taskdb
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ui:
+    build: ./ui
+    ports:
+      - "3000:80"
+    # PC port 3000 -> nginx port 80 in the container
+    depends_on:
+      - api
+
+volumes:
   pgdata:

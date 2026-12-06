@@ -1,5 +1,5 @@
 // Address of the backend API. We will make this configurable in the Docker/K8s parts.
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = window.APP_CONFIG.API_URL;
 
 const form = document.getElementById("task-form");
 const input = document.getElementById("task-input");

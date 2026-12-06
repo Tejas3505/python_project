@@ -1,7 +1,9 @@
 import os
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
+load_dotenv()
 # If DATABASE_URL is not set, use a local SQLite file.
 # For Postgres it will look like:
 # postgresql://taskuser:taskpass@localhost:5432/taskdb
